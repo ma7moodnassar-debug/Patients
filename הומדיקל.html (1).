@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="הומדיקל">
+<meta name="mobile-web-app-capable" content="yes">
+<title>הומדיקל — ניהול חולים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#1a3a1a;
+  --ps:#27ae60;
+  --a:#f39c12;
+  --bg:#f4f7fb;
+  --surface:#fff;
+  --text:#1a2332;
+  --muted:#7a8a9a;
+  --border:#e2e8f0;
+  --r:14px;
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--p),var(--ps));padding:20px 16px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.15)}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{font-size:28px;line-height:1}
+.brand-name{color:#fff;font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.brand-sub{color:rgba(255,255,255,0.7);font-size:11px;font-weight:400}
+.stats-bar{display:flex;gap:12px}
+.stat{background:rgba(255,255,255,0.15);border-radius:8px;padding:6px 12px;text-align:center;backdrop-filter:blur(10px)}
+.stat-num{color:#fff;font-size:18px;font-weight:800;line-height:1}
+.stat-label{color:rgba(255,255,255,0.75);font-size:10px;font-weight:500}
+
+/* SEARCH BAR */
+.search-bar{background:rgba(255,255,255,0.2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+.search-bar input{background:none;border:none;outline:none;color:#fff;font-family:'Heebo',sans-serif;font-size:14px;width:100%;font-weight:500}
+.search-bar input::placeholder{color:rgba(255,255,255,0.6)}
+.search-icon{color:rgba(255,255,255,0.7);font-size:16px}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;padding:14px 16px 0;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{flex-shrink:0;border:2px solid var(--border);background:var(--surface);color:var(--muted);border-radius:20px;padding:6px 14px;font-family:'Heebo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.filter-btn.active{border-color:var(--p);background:var(--p);color:#fff}
+
+/* PATIENT LIST */
+.list-container{padding:12px 16px 100px}
+.section-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}
+
+.patient-card{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;overflow:hidden;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.patient-card::before{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--a)}
+.patient-card.status-closed::before{background:#94a3b8}
+.patient-card.status-closed{opacity:0.65}
+.patient-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.12)}
+
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.patient-name{font-size:17px;font-weight:700;color:var(--text)}
+.status-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:none}
+.status-badge.active{background:#dcfce7;color:#16a34a}
+.status-badge.closed{background:#f1f5f9;color:#94a3b8}
+
+.card-info{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.info-item{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.info-item span:first-child{font-size:14px}
+.info-item strong{color:var(--text);font-weight:600}
+
+.diagnosis-tag{display:inline-block;background:linear-gradient(135deg,rgba(var(--p-rgb),0.1),rgba(var(--a-rgb),0.1));border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--p);margin-bottom:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:none;border-radius:8px;padding:7px 12px;font-family:'Heebo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
+.btn-primary{background:var(--p);color:#fff}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:var(--danger-soft,#fee2e2);color:#dc2626}
+.btn-copy{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff}
+.btn-journal{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--p),var(--ps));color:#fff;border:none;border-radius:30px;padding:14px 28px;font-family:'Heebo',sans-serif;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,0.25);transition:all .2s;z-index:200;display:flex;align-items:center;gap:8px}
+.fab:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:20px;font-weight:800;margin-bottom:20px;color:var(--p)}
+
+.form-group{margin-bottom:14px}
+.form-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block}
+.form-input{width:100%;border:2px solid var(--border);border-radius:10px;padding:11px 14px;font-family:'Heebo',sans-serif;font-size:14px;color:var(--text);background:var(--bg);transition:border-color .2s;outline:none}
+.form-input:focus{border-color:var(--p);background:#fff}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea.form-input{resize:vertical;min-height:70px}
+select.form-input{appearance:none}
+
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day-btn{border:2px solid var(--border);background:var(--bg);border-radius:8px;padding:8px 4px;font-family:'Heebo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;color:var(--muted)}
+.day-btn.selected{border-color:var(--a);background:var(--a);color:#fff}
+
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions .btn{flex:1;justify-content:center;padding:13px}
+.btn-save{background:linear-gradient(135deg,var(--p),var(--ps));color:#fff;font-size:15px}
+.btn-cancel{background:var(--bg);color:var(--muted);border:2px solid var(--border)}
+
+/* JOURNAL MODAL */
+.journal-preview{background:var(--bg);border-radius:12px;padding:16px;font-size:13px;line-height:1.8;white-space:pre-wrap;border:1px solid var(--border);max-height:300px;overflow-y:auto;direction:rtl;text-align:right}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .emoji{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:15px}
+
+.no-results{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">🟢</div>
+      <div>
+        <div class="brand-name">הומדיקל</div>
+        <div class="brand-sub">ניהול רשימת חולים</div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-num" id="totalCount">0</div>
+        <div class="stat-label">סה"כ</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="activeCount">0</div>
+        <div class="stat-label">פעילים</div>
+      </div>
+    </div>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="חיפוש לפי שם, טלפון, כתובת...">
+  </div>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all')">הכל</button>
+  <button class="filter-btn" onclick="setFilter('active')">פעילים</button>
+  <button class="filter-btn" onclick="setFilter('closed')">סגורים</button>
+</div>
+
+<div class="list-container" id="patientList"></div>
+
+<button class="fab" onclick="openAddModal()">
+  ➕ הוסף מטופל
+</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">מטופל חדש</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">שם משפחה *</label>
+        <input class="form-input" id="f_lastName" placeholder="כהן">
+      </div>
+      <div class="form-group">
+        <label class="form-label">שם פרטי *</label>
+        <input class="form-input" id="f_firstName" placeholder="ישראל">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📍 כתובת</label>
+      <input class="form-input" id="f_address" placeholder="רחוב, מספר, עיר">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">📱 טלפון ראשי</label>
+        <input class="form-input" id="f_phone1" type="tel" placeholder="050-0000000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">📱 טלפון נוסף</label>
+        <input class="form-input" id="f_phone2" type="tel" placeholder="איש קשר">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🏥 אבחנה</label>
+      <input class="form-input" id="f_diagnosis" placeholder="למשל: שבץ מוחי, פרקינסון...">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📅 ימים מועדפים לטיפול</label>
+      <div class="days-grid">
+        <button class="day-btn" onclick="toggleDay(this,'א')">א'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ב')">ב'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ג')">ג'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ד')">ד'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ה')">ה'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ו')">ו'</button>
+        <button class="day-btn" onclick="toggleDay(this,'ש')">ש'</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">🕐 שעת טיפול</label>
+        <input class="form-input" id="f_time" type="time">
+      </div>
+      <div class="form-group">
+        <label class="form-label">✅ טיפולים מאושרים</label>
+        <input class="form-input" id="f_approved" type="number" placeholder="12" min="0">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">🔢 טיפולים שבוצעו</label>
+        <input class="form-input" id="f_done" type="number" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">📊 סטטוס</label>
+        <select class="form-input" id="f_status">
+          <option value="active">✅ פעיל</option>
+          <option value="closed">⛔ סגור</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📝 הערות נוספות</label>
+      <textarea class="form-input" id="f_notes" placeholder="מידע חשוב נוסף על המטופל..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('addModal')">ביטול</button>
+      <button class="btn btn-save" onclick="savePatient()">💾 שמור</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL MODAL -->
+<div class="modal-overlay" id="journalModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📓 יומן טיפול — <span id="journalPatientName"></span></div>
+    <div class="journal-preview" id="journalPreview"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn btn-cancel" onclick="closeModal('journalModal')">סגור</button>
+      <button class="btn btn-copy" onclick="copyJournal()" style="flex:2">📋 העתק ליומן</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_KEY = 'patients_הומדיקל';
+let patients = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+let currentFilter = 'all';
+let editingId = null;
+let selectedDays = [];
+
+function save() {
+  localStorage.setItem(APP_KEY, JSON.stringify(patients));
+  renderList();
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('totalCount').textContent = patients.length;
+  document.getElementById('activeCount').textContent = patients.filter(p=>p.status==='active').length;
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['all','active','closed'][i]===f);
+  });
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let filtered = patients.filter(p => {
+    if (currentFilter==='active' && p.status!=='active') return false;
+    if (currentFilter==='closed' && p.status!=='closed') return false;
+    if (!q) return true;
+    return (p.lastName+p.firstName+p.phone1+p.phone2+p.address+p.diagnosis).toLowerCase().includes(q);
+  });
+
+  const el = document.getElementById('patientList');
+  if (filtered.length===0) {
+    el.innerHTML = patients.length===0
+      ? `<div class="empty-state"><div class="emoji">🏥</div><p>אין מטופלים עדיין<br>לחץ + כדי להוסיף</p></div>`
+      : `<div class="no-results">🔍 לא נמצאו תוצאות</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(p => {
+    const remaining = (p.approved||0) - (p.done||0);
+    const remainColor = remaining<=2 ? '#dc2626' : remaining<=5 ? '#d97706' : '#16a34a';
+    return `
+    <div class="patient-card status-${p.status}" onclick="openEditModal('${p.id}')">
+      <div class="card-header">
+        <div class="patient-name">${p.lastName} ${p.firstName}</div>
+        <span class="status-badge ${p.status}">${p.status==='active'?'פעיל':'סגור'}</span>
+      </div>
+      ${p.diagnosis ? `<div class="diagnosis-tag">🏥 ${p.diagnosis}</div>` : ''}
+      <div class="card-info">
+        ${p.address ? `<div class="info-item"><span>📍</span><span>${p.address}</span></div>` : ''}
+        ${p.phone1 ? `<div class="info-item"><span>📱</span><a href="tel:${p.phone1}" onclick="e=>e.stopPropagation()">${p.phone1}</a></div>` : ''}
+        ${p.days?.length ? `<div class="info-item"><span>📅</span><span>${p.days.join(' ')}</span></div>` : ''}
+        ${p.time ? `<div class="info-item"><span>🕐</span><span>${p.time}</span></div>` : ''}
+      </div>
+      ${p.approved ? `<div class="info-item" style="margin-bottom:8px;font-size:13px"><span>✅</span> טיפולים: <strong>${p.done||0}/${p.approved}</strong> &nbsp; נותרו: <strong style="color:${remainColor}">${remaining}</strong></div>` : ''}
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-primary" onclick="openEditModal('${p.id}')">✏️ עריכה</button>
+        <button class="btn btn-journal" onclick="openJournalModal('${p.id}')">📓 יומן</button>
+        <button class="btn btn-danger" onclick="deletePatient('${p.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAddModal() {
+  editingId = null;
+  selectedDays = [];
+  document.getElementById('modalTitle').textContent = 'מטופל חדש';
+  ['lastName','firstName','address','phone1','phone2','diagnosis','time','approved','done','notes'].forEach(f=>{
+    document.getElementById('f_'+f).value = '';
+  });
+  document.getElementById('f_status').value = 'active';
+  document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('addModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const p = patients.find(x=>x.id===id);
+  if (!p) return;
+  editingId = id;
+  selectedDays = [...(p.days||[])];
+  document.getElementById('modalTitle').textContent = 'עריכת מטופל';
+  document.getElementById('f_lastName').value = p.lastName||'';
+  document.getElementById('f_firstName').value = p.firstName||'';
+  document.getElementById('f_address').value = p.address||'';
+  document.getElementById('f_phone1').value = p.phone1||'';
+  document.getElementById('f_phone2').value = p.phone2||'';
+  document.getElementById('f_diagnosis').value = p.diagnosis||'';
+  document.getElementById('f_time').value = p.time||'';
+  document.getElementById('f_approved').value = p.approved||'';
+  document.getElementById('f_done').value = p.done||'';
+  document.getElementById('f_notes').value = p.notes||'';
+  document.getElementById('f_status').value = p.status||'active';
+  document.querySelectorAll('.day-btn').forEach(b=>{
+    b.classList.toggle('selected', selectedDays.includes(b.getAttribute('data-day')||b.textContent.trim().replace("'","")));
+  });
+  // fix day matching
+  document.querySelectorAll('.day-btn').forEach(b=>{
+    const dayText = b.textContent.trim().replace("'","");
+    b.classList.toggle('selected', selectedDays.includes(dayText));
+  });
+  document.getElementById('addModal').classList.add('open');
+}
+
+function toggleDay(btn, day) {
+  const idx = selectedDays.indexOf(day);
+  if (idx>=0) { selectedDays.splice(idx,1); btn.classList.remove('selected'); }
+  else { selectedDays.push(day); btn.classList.add('selected'); }
+}
+
+function savePatient() {
+  const lastName = document.getElementById('f_lastName').value.trim();
+  const firstName = document.getElementById('f_firstName').value.trim();
+  if (!lastName || !firstName) { alert('יש להזין שם פרטי ושם משפחה'); return; }
+  const data = {
+    id: editingId || Date.now().toString(),
+    lastName, firstName,
+    address: document.getElementById('f_address').value.trim(),
+    phone1: document.getElementById('f_phone1').value.trim(),
+    phone2: document.getElementById('f_phone2').value.trim(),
+    diagnosis: document.getElementById('f_diagnosis').value.trim(),
+    days: [...selectedDays],
+    time: document.getElementById('f_time').value,
+    approved: parseInt(document.getElementById('f_approved').value)||0,
+    done: parseInt(document.getElementById('f_done').value)||0,
+    notes: document.getElementById('f_notes').value.trim(),
+    status: document.getElementById('f_status').value,
+    updatedAt: new Date().toLocaleDateString('he-IL')
+  };
+  if (editingId) {
+    const idx = patients.findIndex(p=>p.id===editingId);
+    patients[idx] = data;
+  } else {
+    patients.unshift(data);
+  }
+  save();
+  closeModal('addModal');
+}
+
+function deletePatient(id) {
+  if (!confirm('למחוק מטופל זה?')) return;
+  patients = patients.filter(p=>p.id!==id);
+  save();
+}
+
+function openJournalModal(id) {
+  const p = patients.find(x=>x.id===id);
+  if (!p) return;
+  const today = new Date().toLocaleDateString('he-IL');
+  const remaining = (p.approved||0)-(p.done||0);
+  const text = `📋 יומן טיפול — ${today}
+━━━━━━━━━━━━━━━━━━━━
+👤 שם המטופל: ${p.lastName} ${p.firstName}
+📍 כתובת: ${p.address||'—'}
+📱 טלפון: ${p.phone1||'—'}${p.phone2 ? ' | '+p.phone2 : ''}
+🏥 אבחנה: ${p.diagnosis||'—'}
+📅 ימים: ${p.days?.join(', ')||'—'}
+🕐 שעה: ${p.time||'—'}
+━━━━━━━━━━━━━━━━━━━━
+✅ טיפולים מאושרים: ${p.approved||0}
+📊 טיפולים שבוצעו: ${p.done||0}
+📉 נותרו: ${remaining}
+━━━━━━━━━━━━━━━━━━━━
+📝 הערות: ${p.notes||'—'}
+━━━━━━━━━━━━━━━━━━━━
+חברה: הומדיקל`;
+
+  document.getElementById('journalPatientName').textContent = p.lastName+' '+p.firstName;
+  document.getElementById('journalPreview').textContent = text;
+  document.getElementById('journalModal')._text = text;
+  document.getElementById('journalModal').classList.add('open');
+}
+
+function copyJournal() {
+  const text = document.getElementById('journalModal')._text;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>alert('✅ הועתק! ניתן להדביק ביומן הטיפולים'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    alert('✅ הועתק!');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.getElementById('searchInput').addEventListener('input', renderList);
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+renderList();
+updateStats();
+</script>
+</body>
+</html>
